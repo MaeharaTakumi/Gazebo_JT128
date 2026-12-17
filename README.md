@@ -71,7 +71,7 @@ Hesai JT128（3D LiDAR）を Gazebo Sim（Harmonic）および ROS 2（Jazzy）�
    colcon build --symlink-install
    source /home/ubuntu/ros2_ws/install/setup.bash
    ```
-   `apt install` など管理者権限が必要な作業は `docker compose exec -u root jt128_sim bash` で入って行います。以前の root で動作する版でビルドした `ros2_ws/build`・`install`・`log` が残っている場合は、root 所有のため `sudo rm -rf ros2_ws/build ros2_ws/install ros2_ws/log` で削除してから再ビルドしてください。
+   `apt install` など管理者権限が必要な作業は、コンテナ内で `sudo` を付けて行います（`ubuntu` ユーザーはパスワードなしで `sudo` を使えます）。`ros2 launch` や `colcon build` に `sudo` を付けると root 所有のファイルができ、ホストへ点群が届かなくなるため、`sudo` は管理作業だけに使ってください。以前の root で動作する版でビルドした `ros2_ws/build`・`install`・`log` が残っている場合は、root 所有のため `sudo rm -rf ros2_ws/build ros2_ws/install ros2_ws/log` で削除してから再ビルドしてください。
 
 > [!NOTE]
 > `docker-compose.yml` は `network_mode: host` を使用し、`ROS_DOMAIN_ID=11` および `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` を設定しています。`LOCALHOST` は同一マシン内への限定であり、ホストプロセスとの隔離ではありません。そのため、**同じホスト上で同じ `ROS_DOMAIN_ID=11` を持つ他プロセスとも通信します**。
@@ -79,7 +79,7 @@ Hesai JT128（3D LiDAR）を Gazebo Sim（Harmonic）および ROS 2（Jazzy）�
 ### 点群通信の共有メモリ設定（Fast DDS）
 
 JT128 の点群は 1 メッセージ約 1.8 MB（20 Hz）あり、Fast DDS 既定の共有メモリ（SHM）セグメント 512 KB に収まらず分割送信されます。その結果、BEST_EFFORT 購読では約半数が欠落し（Jazzy の `ros2 topic hz` は BEST_EFFORT 固定のため約 9 Hz と表示）、RELIABLE 購読でも遅延が 20〜35 ms に増えます。
-そこで [fastdds_shm.xml](ros2_ws/src/jt128_gazebo/config/fastdds_shm.xml) でセグメントを 32 MB に拡大し、[docker-compose.yml](docker-compose.yml) の `FASTRTPS_DEFAULT_PROFILES_FILE` で読み込んでいます（変更後は `docker compose up -d` でコンテナを再作成すると反映されます）。
+そこで [fastdds_shm.xml](ros2_ws/src/jt128_gazebo/config/fastdds_shm.xml) でセグメントを 32 MB に拡大し、[docker-compose.yml](docker-compose.yml) の `FASTDDS_DEFAULT_PROFILES_FILE` で読み込んでいます（変更後は `docker compose up -d` でコンテナを再作成すると反映されます）。
 
 | 実測（20 Hz・1.8 MB/メッセージ） | 既定 | 本設定 |
 |---|---|---|

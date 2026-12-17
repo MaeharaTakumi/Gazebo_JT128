@@ -31,9 +31,11 @@ services:
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics,display
       # bashrc を読まない起動方法（exec の単発コマンド等）に備えて環境変数でも指定
       - ROS_DOMAIN_ID=11
+      # fastdds_shm.xml は Fast DDS 前提のため RMW を明示する
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
       - ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
       # 大容量点群を欠落なく送るため Fast DDS の SHM セグメントを拡大（README 参照）
-      - FASTRTPS_DEFAULT_PROFILES_FILE=/home/ubuntu/ros2_ws/src/jt128_gazebo/config/fastdds_shm.xml
+      - FASTDDS_DEFAULT_PROFILES_FILE=/home/ubuntu/ros2_ws/src/jt128_gazebo/config/fastdds_shm.xml
     # NVIDIA GPU によるハードウェアレンダリング（ogre2）を有効化
     deploy:
       resources:
