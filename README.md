@@ -12,6 +12,8 @@ Hesai JT128（3D LiDAR）を Gazebo Sim（Harmonic）および ROS 2（Jazzy）�
 ├── Dockerfile
 ├── docker-compose.yml
 ├── README.md
+├── dds/
+│   └── fastdds_shm.xml          # Fast DDS 共有メモリ設定（docker-compose.yml から読み込み）
 └── ros2_ws/
     └── src/
         ├── jt128_description/           # JT128 本体の URDF/xacro・メッシュ・モデルのみ
@@ -29,7 +31,6 @@ Hesai JT128（3D LiDAR）を Gazebo Sim（Harmonic）および ROS 2（Jazzy）�
             ├── CMakeLists.txt
             ├── package.xml
             ├── config/
-            │   ├── fastdds_shm.xml          # Fast DDS 共有メモリ設定（docker-compose.yml から読み込み）
             │   ├── jt128.yaml               # センサ設定（起動時に読み込み）
             │   └── jt128_bridge.yaml        # ros_gz_bridge 用トピック設定
             ├── launch/
@@ -79,7 +80,7 @@ Hesai JT128（3D LiDAR）を Gazebo Sim（Harmonic）および ROS 2（Jazzy）�
 ### 点群通信の共有メモリ設定（Fast DDS）
 
 JT128 の点群は 1 メッセージ約 1.8 MB（20 Hz）あり、Fast DDS 既定の共有メモリ（SHM）セグメント 512 KB に収まらず分割送信されます。その結果、BEST_EFFORT 購読では約半数が欠落し（Jazzy の `ros2 topic hz` は BEST_EFFORT 固定のため約 9 Hz と表示）、RELIABLE 購読でも遅延が 20〜35 ms に増えます。
-そこで [fastdds_shm.xml](ros2_ws/src/jt128_gazebo/config/fastdds_shm.xml) でセグメントを 32 MB に拡大し、[docker-compose.yml](docker-compose.yml) の `FASTDDS_DEFAULT_PROFILES_FILE` で読み込んでいます（変更後は `docker compose up -d` でコンテナを再作成すると反映されます）。
+そこで [fastdds_shm.xml](dds/fastdds_shm.xml) でセグメントを 32 MB に拡大し、[docker-compose.yml](docker-compose.yml) の `FASTDDS_DEFAULT_PROFILES_FILE` で読み込んでいます（コンテナ内では `/home/ubuntu/dds/fastdds_shm.xml`。ROS 2 パッケージではなくプロセス共通の通信設定のため、`ros2_ws` の外に置いています。変更後は `docker compose up -d` でコンテナを再作成すると反映されます）。
 
 | 実測（20 Hz・1.8 MB/メッセージ） | 既定 | 本設定 |
 |---|---|---|

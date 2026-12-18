@@ -17,6 +17,8 @@ services:
       - ./ros2_ws:/home/ubuntu/ros2_ws
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /dev/shm:/dev/shm
+      # Fast DDS 通信設定（ROS 2 パッケージではなくプロセス共通の設定のため ros2_ws 外に置く）
+      - ./dds:/home/ubuntu/dds:ro
     # Intel/AMD GPU を使用する場合は、下の NVIDIA 設定の代わりに devices を有効化する
     # devices:
     #   - /dev/dri:/dev/dri
@@ -35,7 +37,7 @@ services:
       - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
       - ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
       # 大容量点群を欠落なく送るため Fast DDS の SHM セグメントを拡大（README 参照）
-      - FASTDDS_DEFAULT_PROFILES_FILE=/home/ubuntu/ros2_ws/src/jt128_gazebo/config/fastdds_shm.xml
+      - FASTDDS_DEFAULT_PROFILES_FILE=/home/ubuntu/dds/fastdds_shm.xml
     # NVIDIA GPU によるハードウェアレンダリング（ogre2）を有効化
     deploy:
       resources:
